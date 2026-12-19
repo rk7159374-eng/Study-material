@@ -1,0 +1,7 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="100" fill="#123b78"/>
+<path d="M100 120 Q180 90 256 145 Q332 90 412 120 V380 Q330 330 256 390 Q182 330 100 380Z" fill="white"/>
+<path d="M256 145 V390" stroke="#2474c9" stroke-width="12"/>
+<text x="256" y="290" font-size="100" text-anchor="middle" fill="#123b78" font-weight="bold">SM</text>
+</svg>
