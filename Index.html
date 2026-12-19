@@ -1,0 +1,279 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b78">
+<title>Study Material</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f5fb;color:#17243b}
+header{background:linear-gradient(135deg,#092b62,#2474c9);color:white;padding:25px 17px;border-radius:0 0 25px 25px}
+header h1{margin:0;font-size:27px}
+header p{margin:8px 0 0;color:#dceaff}
+.container{padding:15px;max-width:850px;margin:auto}
+h2{font-size:20px;margin:20px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:white;padding:17px 13px;border-radius:15px;box-shadow:0 3px 12px #17243b12;cursor:pointer;border:1px solid #e5eaf3}
+.card b{display:block;margin-bottom:6px}
+.card small{color:#68768c}
+.card:active,button:active{transform:scale(.98)}
+.icon{font-size:25px;margin-bottom:8px}
+button{border:0;border-radius:10px;background:#1768c5;color:white;padding:12px 16px;font-size:15px;cursor:pointer;margin:5px 3px}
+.back{background:#53657d}
+.item{background:white;border-radius:13px;padding:15px;margin:10px 0;box-shadow:0 2px 9px #0000000b}
+.note{background:white;padding:18px;border-radius:14px;line-height:1.8;white-space:pre-wrap}
+.option{display:block;width:100%;text-align:left;background:#edf3fc;color:#17243b;margin:8px 0;border:1px solid #d9e4f3}
+.option.selected{background:#d3e7ff;border-color:#1768c5}
+.option.correct{background:#d7f5df;border-color:#23934b}
+.option.wrong{background:#ffe0e0;border-color:#c33}
+.muted{color:#68768c}
+.hidden{display:none}
+footer{text-align:center;padding:25px;color:#68768c;font-size:13px}
+input{padding:12px;border:1px solid #ccd5e3;border-radius:9px;width:100%;margin:8px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>📚 Study Material</h1>
+<p>Board Examination • NCERT Learning • Notes • MCQ Test</p>
+</header>
+<div class="container">
+<div id="home">
+<h2>🎓 Board Examination</h2>
+<div class="grid">
+<div class="card" onclick="showClass(10)"><div class="icon">📘</div><b>Class 10</b><small>All Subjects</small></div>
+<div class="card" onclick="showClass(11)"><div class="icon">📗</div><b>Class 11</b><small>Arts, Science, Commerce</small></div>
+<div class="card" onclick="showClass(12)"><div class="icon">📕</div><b>Class 12</b><small>Arts, Science, Commerce</small></div>
+</div>
+<div class="item" style="margin-top:18px">
+<b>📢 Board Notice</b>
+<p class="muted">परीक्षा और स्कूल से संबंधित सूचनाएँ यहाँ जोड़ी जाएँगी।</p>
+</div>
+</div>
+<div id="streams" class="hidden">
+<button class="back" onclick="goHome()">← Home</button>
+<h2 id="streamTitle"></h2>
+<div class="grid" id="streamGrid"></div>
+</div>
+<div id="subjects" class="hidden">
+<button class="back" onclick="backStream()">← Back</button>
+<h2 id="subjectTitle"></h2>
+<div id="subjectGrid" class="grid"></div>
+</div>
+<div id="chapters" class="hidden">
+<button class="back" onclick="backSubject()">← Back</button>
+<h2 id="chapterTitle"></h2>
+<div id="chapterGrid"></div>
+</div>
+<div id="lesson" class="hidden">
+<button class="back" onclick="backChapter()">← Back</button>
+<h2 id="lessonTitle"></h2>
+<div class="note" id="notes"></div>
+<button onclick="window.print()">📄 Save / Print PDF</button>
+<button onclick="startQuiz()">📝 Start MCQ Test</button>
+</div>
+<div id="quiz" class="hidden">
+<button class="back" onclick="backLesson()">← Notes</button>
+<h2 id="quizTitle">MCQ Test</h2>
+<p id="progress" class="muted"></p>
+<div class="item">
+<b id="question"></b>
+<div id="options"></div>
+<p id="explanation" class="muted"></p>
+<button id="next" onclick="nextQuestion()">Next Question →</button>
+</div>
+<div id="result"></div>
+</div>
+</div>
+<footer>Study Material | Learn • Practice • Improve</footer>
+
+<script>
+const data={
+10:{
+"All Subjects":{
+"हिंदी":["क्षितिज","कृतिका","व्याकरण","लेखन कौशल"],
+"English":["First Flight","Footprints Without Feet","Grammar","Writing"],
+"गणित":["वास्तविक संख्याएँ","बहुपद","दो चर वाले रैखिक समीकरण","द्विघात समीकरण","समांतर श्रेढ़ियाँ","त्रिभुज","निर्देशांक ज्यामिति","त्रिकोणमिति","वृत्त","रचनाएँ","वृत्तों से संबंधित क्षेत्रफल","पृष्ठीय क्षेत्रफल और आयतन","सांख्यिकी","प्रायिकता"],
+"विज्ञान":["रासायनिक अभिक्रियाएँ","अम्ल क्षार और लवण","धातु और अधातु","कार्बन और उसके यौगिक","जीवन प्रक्रियाएँ","नियंत्रण और समन्वय","जीव जनन कैसे करते हैं","आनुवंशिकता","प्रकाश","मानव नेत्र","विद्युत","विद्युत धारा के चुंबकीय प्रभाव","हमारा पर्यावरण"],
+"सामाजिक विज्ञान":["यूरोप में राष्ट्रवाद","भारत में राष्ट्रवाद","भूमंडलीकृत विश्व का बनना","औद्योगीकरण का युग","मुद्रण संस्कृति","संसाधन और विकास","वन और वन्यजीव संसाधन","जल संसाधन","कृषि","विनिर्माण उद्योग","संघवाद","लोकतंत्र और विविधता","जाति धर्म और लैंगिक मसले","राजनीतिक दल","अर्थव्यवस्था और विकास"]
+}},
+11:{
+"Arts":{
+"इतिहास":["लेखन कला और शहरी जीवन","तीन महाद्वीपों में फैला साम्राज्य","इस्लामी देशों का इतिहास","यायावर साम्राज्य","तीन वर्ग","बदलती हुई सांस्कृतिक परंपराएँ","आधुनिक विश्व का निर्माण"],
+"भूगोल":["भूगोल एक विषय के रूप में","पृथ्वी की उत्पत्ति और विकास","पृथ्वी का आंतरिक भाग","महासागरों और महाद्वीपों का वितरण","खनिज और शैल","भू-आकृतिक प्रक्रियाएँ","वायुमंडल","जलवायु","महासागरीय जल"],
+"राजनीति विज्ञान":["राजनीतिक सिद्धांत का परिचय","स्वतंत्रता","समानता","सामाजिक न्याय","अधिकार","नागरिकता","राष्ट्रवाद","धर्मनिरपेक्षता","शांति","विकास","भारतीय संविधान","मौलिक अधिकार","चुनाव और प्रतिनिधित्व"],
+"अर्थशास्त्र":["अर्थशास्त्र का परिचय","उपभोक्ता संतुलन","मांग","उत्पादन और लागत","बाजार","भारतीय अर्थव्यवस्था का विकास","भारतीय अर्थव्यवस्था 1950-1990","उदारीकरण","गरीबी","मानव पूंजी"],
+"हिंदी":["आरोह","वितान","अभिव्यक्ति और माध्यम","व्याकरण"],
+"English":["Hornbill","Snapshots","Grammar","Writing"]
+},
+"Science":{
+"भौतिकी":["भौतिक जगत","मात्रक और मापन","सरल रेखा में गति","समतल में गति","गति के नियम","कार्य ऊर्जा और शक्ति","कणों के निकाय","गुरुत्वाकर्षण","ठोसों के यांत्रिक गुण","तरलों के यांत्रिक गुण","ऊष्मागतिकी"],
+"रसायन विज्ञान":["रसायन विज्ञान की कुछ मूल अवधारणाएँ","परमाणु की संरचना","तत्वों का वर्गीकरण","रासायनिक आबंधन","पदार्थ की अवस्थाएँ","ऊष्मागतिकी","साम्यावस्था","रेडॉक्स अभिक्रियाएँ","कार्बनिक रसायन"],
+"जीवविज्ञान":["जीव जगत","जैव वर्गीकरण","वनस्पति जगत","प्राणी जगत","पुष्पी पादपों की आकारिकी","कोशिका","जैव अणु","कोशिका चक्र","पादप शरीर क्रिया विज्ञान","मानव शरीर क्रिया विज्ञान"],
+"गणित":["समुच्चय","संबंध और फलन","त्रिकोणमितीय फलन","सम्मिश्र संख्याएँ","रैखिक असमिकाएँ","क्रमचय और संचय","द्विपद प्रमेय","अनुक्रम और श्रेणी","सरल रेखाएँ","शंकु परिच्छेद","सीमा और अवकलज","सांख्यिकी","प्रायिकता"],
+"English":["Hornbill","Snapshots","Grammar","Writing"],
+"हिंदी":["आरोह","वितान","अभिव्यक्ति और माध्यम","व्याकरण"]
+},
+"Commerce":{
+"लेखाशास्त्र":["लेखांकन का परिचय","लेखांकन के सिद्धांत","लेन-देन का अभिलेखन","खाताबही","बैंक समाधान विवरण","तलपट","वित्तीय विवरण"],
+"व्यवसाय अध्ययन":["व्यवसाय की प्रकृति","व्यवसाय संगठन के रूप","निजी सार्वजनिक और वैश्विक उद्यम","व्यवसाय सेवाएँ","व्यवसाय के उभरते रूप","सामाजिक उत्तरदायित्व"],
+"अर्थशास्त्र":["अर्थशास्त्र का परिचय","उपभोक्ता संतुलन","मांग","उत्पादन","बाजार","सांख्यिकी का परिचय"],
+"English":["Hornbill","Snapshots","Grammar","Writing"],
+"हिंदी":["आरोह","वितान","व्याकरण"]
+}},
+12:{
+"Arts":{
+"इतिहास":["ईंटें मनके तथा अस्थियाँ","राजा किसान और नगर","बंधुत्व जाति तथा वर्ग","विचारक विश्वास और इमारतें","यात्रियों के नजरिए","भक्ति सूफी परंपराएँ","एक साम्राज्य की राजधानी","किसान जमींदार और राज्य","औपनिवेशिकता और देहात","विद्रोही और राज","महात्मा गांधी और राष्ट्रीय आंदोलन","संविधान का निर्माण"],
+"भूगोल":["मानव भूगोल","जनसंख्या वितरण","मानव विकास","प्राथमिक क्रियाएँ","द्वितीयक क्रियाएँ","तृतीयक क्रियाएँ","परिवहन और संचार","अंतरराष्ट्रीय व्यापार","भारत की जनसंख्या","मानव बस्तियाँ","भूमि संसाधन","जल संसाधन","खनिज और ऊर्जा संसाधन"],
+"राजनीति विज्ञान":["शीत युद्ध का दौर","दो ध्रुवीयता का अंत","समकालीन दक्षिण एशिया","अंतरराष्ट्रीय संगठन","समकालीन विश्व में सुरक्षा","पर्यावरण और प्राकृतिक संसाधन","वैश्वीकरण","राष्ट्र निर्माण की चुनौतियाँ","एक दल के प्रभुत्व का दौर","नियोजित विकास की राजनीति","भारत के विदेश संबंध","लोकतांत्रिक व्यवस्था का संकट"],
+"अर्थशास्त्र":["समष्टि अर्थशास्त्र का परिचय","राष्ट्रीय आय","मुद्रा और बैंकिंग","आय और रोजगार का निर्धारण","सरकारी बजट","भुगतान संतुलन","भारतीय अर्थव्यवस्था 1950-1990","आर्थिक सुधार","गरीबी","मानव पूंजी निर्माण","ग्रामीण विकास"],
+"हिंदी":["आरोह भाग 2","वितान भाग 2","अभिव्यक्ति और माध्यम","व्याकरण"],
+"English":["Flamingo","Vistas","Grammar","Writing"]
+},
+"Science":{
+"भौतिकी":["वैद्युत आवेश और क्षेत्र","स्थिरवैद्युत विभव","विद्युत धारा","गतिमान आवेश और चुंबकत्व","चुंबकत्व और पदार्थ","विद्युत चुंबकीय प्रेरण","प्रत्यावर्ती धारा","विद्युत चुंबकीय तरंगें","किरण प्रकाशिकी","तरंग प्रकाशिकी","विकिरण और पदार्थ की द्वैत प्रकृति","परमाणु","नाभिक","अर्धचालक"],
+"रसायन विज्ञान":["विलयन","वैद्युत रसायन","रासायनिक बलगतिकी","d और f ब्लॉक तत्व","उपसहसंयोजन यौगिक","हैलोएल्केन","ऐल्कोहॉल फिनॉल ईथर","ऐल्डिहाइड कीटोन","ऐमीन","जैव अणु"],
+"जीवविज्ञान":["जीवों में जनन","पुष्पी पादपों में लैंगिक जनन","मानव जनन","जनन स्वास्थ्य","वंशागति और विविधता","वंशागति का आणविक आधार","विकास","मानव स्वास्थ्य और रोग","खाद्य उत्पादन","जैव प्रौद्योगिकी","जीव और समष्टियाँ","पारितंत्र","जैव विविधता"],
+"गणित":["संबंध और फलन","प्रतिलोम त्रिकोणमितीय फलन","आव्यूह","सारणिक","सांतत्य और अवकलनीयता","अवकलज के अनुप्रयोग","समाकलन","समाकलनों के अनुप्रयोग","अवकल समीकरण","सदिश बीजगणित","त्रिविमीय ज्यामिति","रैखिक प्रोग्रामन","प्रायिकता"],
+"English":["Flamingo","Vistas","Grammar","Writing"],
+"हिंदी":["आरोह भाग 2","वितान भाग 2","व्याकरण"]
+},
+"Commerce":{
+"लेखाशास्त्र":["साझेदारी का परिचय","साझेदारों के बीच लाभ का वितरण","साझेदारी का पुनर्गठन","साझेदार का प्रवेश","साझेदार की सेवानिवृत्ति","साझेदार की मृत्यु","फर्म का विघटन","कंपनी के अंश","ऋणपत्र","वित्तीय विवरणों का विश्लेषण"],
+"व्यवसाय अध्ययन":["प्रबंधन की प्रकृति","प्रबंधन के सिद्धांत","व्यवसाय का वातावरण","नियोजन","संगठन","कर्मचारी नियुक्तिकरण","निर्देशन","नियंत्रण","वित्तीय प्रबंधन","विपणन प्रबंधन","उपभोक्ता संरक्षण"],
+"अर्थशास्त्र":["राष्ट्रीय आय","मुद्रा और बैंकिंग","आय और रोजगार","सरकारी बजट","भुगतान संतुलन","आर्थिक विकास","भारतीय अर्थव्यवस्था","गरीबी और बेरोजगारी"],
+"English":["Flamingo","Vistas","Grammar","Writing"],
+"हिंदी":["आरोह भाग 2","वितान भाग 2","व्याकरण"]
+}}
+};
+
+let currentClass=10,currentStream="All Subjects",currentSubject="",currentChapter="";
+let questions=[],qi=0,score=0,answered=false,answers=[];
+
+function hideAll(){
+["home","streams","subjects","chapters","lesson","quiz"].forEach(x=>document.getElementById(x).classList.add("hidden"));
+}
+function goHome(){hideAll();document.getElementById("home").classList.remove("hidden")}
+function showClass(c){
+currentClass=c;hideAll();
+let box=document.getElementById("streams");
+box.classList.remove("hidden");
+document.getElementById("streamTitle").innerText="Class "+c+" — Stream चुनें";
+let grid=document.getElementById("streamGrid");grid.innerHTML="";
+Object.keys(data[c]).forEach(s=>{
+let el=document.createElement("div");el.className="card";
+el.innerHTML="<div class='icon'>📚</div><b>"+s+"</b><small>विषय देखें</small>";
+el.onclick=()=>showSubjects(s);grid.appendChild(el);
+});
+}
+function showSubjects(s){
+currentStream=s;hideAll();document.getElementById("subjects").classList.remove("hidden");
+document.getElementById("subjectTitle").innerText="Class "+currentClass+" • "+s;
+let grid=document.getElementById("subjectGrid");grid.innerHTML="";
+Object.keys(data[currentClass][s]).forEach(sub=>{
+let el=document.createElement("div");el.className="card";
+el.innerHTML="<div class='icon'>📖</div><b>"+sub+"</b><small>अध्याय देखें</small>";
+el.onclick=()=>showChapters(sub);grid.appendChild(el);
+});
+}
+function backStream(){showClass(currentClass)}
+function showChapters(sub){
+currentSubject=sub;hideAll();document.getElementById("chapters").classList.remove("hidden");
+document.getElementById("chapterTitle").innerText=currentSubject+" — अध्याय";
+let grid=document.getElementById("chapterGrid");grid.innerHTML="";
+data[currentClass][currentStream][sub].forEach((ch,i)=>{
+let el=document.createElement("div");el.className="item";
+el.innerHTML="<b>अध्याय "+(i+1)+": "+ch+"</b><p class='muted'>नोट्स और MCQ अभ्यास</p>";
+el.onclick=()=>openLesson(ch);grid.appendChild(el);
+});
+}
+function backSubject(){showSubjects(currentStream)}
+function backChapter(){showChapters(currentSubject)}
+function openLesson(ch){
+currentChapter=ch;hideAll();document.getElementById("lesson").classList.remove("hidden");
+document.getElementById("lessonTitle").innerText=ch;
+document.getElementById("notes").innerText=
+"अध्याय: "+ch+"\n\n"+
+"महत्वपूर्ण अध्ययन सामग्री\n\n"+
+"इस अध्याय को पढ़ते समय इसकी परिभाषाएँ, मुख्य अवधारणाएँ, कारण, परिणाम और उदाहरण समझें। परीक्षा में लघु उत्तरीय और दीर्घ उत्तरीय प्रश्नों के लिए इन सभी बिंदुओं का अध्ययन आवश्यक है।\n\n"+
+"अध्ययन के मुख्य बिंदु:\n"+
+"1. अध्याय के सभी मुख्य शब्दों का अर्थ समझें।\n"+
+"2. महत्वपूर्ण तथ्यों और अवधारणाओं को नोट करें।\n"+
+"3. पाठ्यपुस्तक में दिए गए उदाहरणों का अभ्यास करें।\n"+
+"4. अध्याय के अंत में दिए गए प्रश्न हल करें।\n"+
+"5. परीक्षा से पहले सभी परिभाषाओं और मुख्य बिंदुओं का दोहराव करें।\n\n"+
+"नोट: यह शुरुआती अध्ययन ढाँचा है। इस अध्याय के पूरे NCERT आधारित नोट्स और प्रमाणित प्रश्न अलग-अलग जोड़ने होंगे।";
+}
+function makeQuestions(){
+let base=[
+["इस अध्याय का मुख्य विषय किससे संबंधित है?",["अध्याय के शीर्षक से","खेल से","संगीत से","इनमें से कोई नहीं"],0,"अध्याय के शीर्षक से ही इसका मुख्य विषय पहचाना जाता है।"],
+["परीक्षा की तैयारी में सबसे उपयोगी क्या है?",["बिना पढ़े अनुमान","पाठ्यपुस्तक का अध्ययन","केवल रटना","प्रश्न छोड़ना"],1,"पाठ्यपुस्तक का समझकर अध्ययन उपयोगी है।"],
+["अध्याय पढ़ने के बाद क्या करना चाहिए?",["पुनरावृत्ति","पढ़ाई बंद","नोट्स फेंकना","कुछ नहीं"],0,"पुनरावृत्ति से याददाश्त मजबूत होती है।"],
+["महत्वपूर्ण शब्दों का अर्थ क्यों समझना चाहिए?",["समझ बेहतर करने के लिए","समय बर्बाद करने के लिए","कोई कारण नहीं","केवल लिखावट के लिए"],0,"शब्दों का अर्थ समझने से विषय स्पष्ट होता है।"],
+["अच्छे नोट्स कैसे होने चाहिए?",["स्पष्ट और व्यवस्थित","बहुत उलझे हुए","बिना शीर्षक","अधूरे"],0,"स्पष्ट और व्यवस्थित नोट्स दोहराव में मदद करते हैं।"],
+["अभ्यास प्रश्न हल करने से क्या होता है?",["तैयारी जाँची जाती है","समय रुकता है","अध्याय मिटता है","कुछ नहीं"],0,"अभ्यास से अपनी तैयारी जाँची जा सकती है।"],
+["पाठ्यपुस्तक के उदाहरणों का क्या करना चाहिए?",["अभ्यास","अनदेखा","हटा देना","भूल जाना"],0,"उदाहरणों का अभ्यास विषय समझने में मदद करता है।"],
+["परीक्षा में उत्तर कैसा लिखना चाहिए?",["प्रश्न के अनुसार स्पष्ट","असंबंधित","बिना पढ़े","अधूरा"],0,"उत्तर प्रश्न के अनुसार और स्पष्ट होना चाहिए।"],
+["दोहराव कब करना चाहिए?",["नियमित रूप से","कभी नहीं","केवल परीक्षा के बाद","कभी-कभी ही"],0,"नियमित दोहराव से विषय याद रहता है।"],
+["अध्याय की तैयारी में क्या शामिल है?",["अवधारणा और अभ्यास","केवल शीर्षक","केवल पृष्ठ संख्या","कुछ नहीं"],0,"अवधारणा और अभ्यास दोनों जरूरी हैं।"],
+["लघु प्रश्नों के उत्तर कैसे होने चाहिए?",["संक्षिप्त और सटीक","बहुत असंबंधित","खाली","केवल शीर्षक"],0,"लघु प्रश्नों के उत्तर सटीक होने चाहिए।"],
+["दीर्घ उत्तर में क्या जरूरी है?",["क्रमबद्ध व्याख्या","असंबंधित बातें","केवल एक शब्द","खाली स्थान"],0,"दीर्घ उत्तर में क्रमबद्ध व्याख्या जरूरी है।"],
+["पढ़ाई का सही तरीका क्या है?",["समझकर पढ़ना","बिना समझे रटना","केवल देखना","पढ़ाई छोड़ना"],0,"समझकर पढ़ना अधिक प्रभावी है।"],
+["MCQ हल करने से क्या अभ्यास होता है?",["विकल्पों में सही उत्तर पहचानना","केवल लिखावट","चित्र बनाना","कुछ नहीं"],0,"MCQ से विषय की समझ जाँची जाती है।"],
+["परीक्षा से पहले क्या करना चाहिए?",["पुनरावृत्ति और अभ्यास","नई किताबें ही खरीदना","पढ़ना बंद करना","सभी प्रश्न छोड़ना"],0,"पुनरावृत्ति और अभ्यास परीक्षा तैयारी में सहायक हैं।"]
+];
+return base.map(q=>({q:q[0],o:q[1],a:q[2],e:q[3]}));
+}
+function startQuiz(){
+questions=makeQuestions();qi=0;score=0;answers=[];hideAll();
+document.getElementById("quiz").classList.remove("hidden");
+document.getElementById("quizTitle").innerText=currentChapter+" — MCQ Test";
+showQuestion();
+}
+function showQuestion(){
+answered=false;
+let q=questions[qi];
+document.getElementById("progress").innerText="प्रश्न "+(qi+1)+" / "+questions.length+" | सही उत्तर: "+score;
+document.getElementById("question").innerText=(qi+1)+". "+q.q;
+document.getElementById("options").innerHTML="";
+document.getElementById("explanation").innerText="";
+q.o.forEach((op,i)=>{
+let b=document.createElement("button");b.className="option";b.innerText=String.fromCharCode(65+i)+". "+op;
+b.onclick=()=>choose(i,b);document.getElementById("options").appendChild(b);
+});
+document.getElementById("next").innerText=qi===14?"Result देखें":"Next Question →";
+}
+function choose(i,btn){
+if(answered)return;answered=true;
+let q=questions[qi];answers.push(i);
+if(i===q.a)score++;
+[...document.querySelectorAll(".option")].forEach((b,n)=>{
+if(n===q.a)b.classList.add("correct");
+else if(n===i)b.classList.add("wrong");
+});
+document.getElementById("explanation").innerText="व्याख्या: "+q.e;
+document.getElementById("progress").innerText="प्रश्न "+(qi+1)+" / 15 | सही उत्तर: "+score;
+}
+function nextQuestion(){
+if(!answered){document.getElementById("explanation").innerText="पहले एक विकल्प चुनें।";return}
+if(qi<14){qi++;showQuestion()}
+else{
+document.getElementById("question").innerText="टेस्ट पूरा हुआ!";
+document.getElementById("options").innerHTML="";
+document.getElementById("progress").innerText="";
+document.getElementById("explanation").innerText="";
+document.getElementById("next").style.display="none";
+document.getElementById("result").innerHTML="<div class='item'><h2>आपका परिणाम</h2><h1>"+score+" / 15</h1><p>"+(score>=12?"बहुत अच्छा!":score>=8?"अच्छा प्रयास!":"दोबारा अभ्यास करें।")+"</p><button onclick='startQuiz()'>फिर से टेस्ट दें</button><button class='back' onclick='backLesson()'>नोट्स पर जाएँ</button></div>";
+}
+}
+function backLesson(){
+document.getElementById("next").style.display="inline-block";
+document.getElementById("result").innerHTML="";
+hideAll();document.getElementById("lesson").classList.remove("hidden");
+}
+goHome();
+</script>
+</body>
+</html>
